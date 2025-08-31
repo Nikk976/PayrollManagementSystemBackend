@@ -36,6 +36,7 @@ com\example\payroll\model\SalaryStructure.class
 com\example\payroll\repository\DepartmentRepository.class
 com\example\payroll\model\LeaveRequest$LeaveRequestBuilder.class
 com\example\payroll\controller\JobController.class
+com\example\payroll\dto\SalarySummaryDTO.class
 com\example\payroll\repository\LeaveRepository.class
 com\example\payroll\model\Employee$EmployeeBuilder.class
 com\example\payroll\repository\PayrollRunRepository.class
