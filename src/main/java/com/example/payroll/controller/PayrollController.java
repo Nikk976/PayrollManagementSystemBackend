@@ -71,4 +71,9 @@ public class PayrollController {
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Payroll item not found"));
     }
+
+    @GetMapping("/payroll-runs")
+public List<PayrollRun> getAllPayrollRuns() {
+    return runRepo.findAll();
+}
 }
