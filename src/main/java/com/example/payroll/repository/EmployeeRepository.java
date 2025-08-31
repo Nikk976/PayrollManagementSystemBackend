@@ -8,4 +8,5 @@ import java.util.Optional;
 
 public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     Optional<Employee> findByUser(User user);
+    boolean existsByUser(User user); // ✅ Added to check before creating
 }

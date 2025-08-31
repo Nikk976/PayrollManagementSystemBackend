@@ -17,10 +17,14 @@ import java.util.Optional;
 @RequestMapping("/api/v1/users")
 public class UserController {
 
-    @Autowired private UserService userService;
-    @Autowired private UserRepository userRepository;
-    @Autowired private EmployeeRepository employeeRepository;
-    @Autowired private PasswordEncoder passwordEncoder;
+    @Autowired 
+    private UserService userService;
+    @Autowired 
+    private UserRepository userRepository;
+    @Autowired 
+    private EmployeeRepository employeeRepository;
+    @Autowired 
+    private PasswordEncoder passwordEncoder;
 
     /**
      * ✅ Create Admin user
@@ -34,7 +38,6 @@ public class UserController {
         long userCount = userRepository.count();
 
         if (userCount > 0) {
-            // Require existing admin after first user
             throw new RuntimeException("Admin already exists. Please log in as Admin to create more users.");
         }
 
@@ -44,6 +47,7 @@ public class UserController {
     /**
      * ✅ Create Employee user
      * - Can only be created after an Admin exists
+     * - Prevents duplicate employee records for the same user
      */
     @PostMapping("/create-employee")
     public User createEmployee(@RequestParam String username,
@@ -58,6 +62,7 @@ public class UserController {
             throw new RuntimeException("No Admin found. Please create an Admin first.");
         }
 
+        // Create the user
         User u = User.builder()
                 .username(username)
                 .email(email)
@@ -68,15 +73,16 @@ public class UserController {
 
         User saved = userRepository.save(u);
 
-        // create empty employee record with employee code
-        Employee e = Employee.builder()
-                .user(saved)
-                .firstName("")
-                .lastName("")
-                .employeeCode("EMP" + saved.getId())
-                .build();
-
-        employeeRepository.save(e);
+        // ✅ Only create employee record if it doesn't already exist
+        if (!employeeRepository.existsByUser(saved)) {
+            Employee e = Employee.builder()
+                    .user(saved)
+                    .firstName("")
+                    .lastName("")
+                    .employeeCode("EMP" + saved.getId())
+                    .build();
+            employeeRepository.save(e);
+        }
 
         return saved;
     }
@@ -90,7 +96,10 @@ public class UserController {
         return u.orElseThrow(() -> new RuntimeException("User not found"));
     }
 
-     @DeleteMapping("/{id}")
+    /**
+     * ✅ Delete a user by ID
+     */
+    @DeleteMapping("/{id}")
     public void deleteUser(@PathVariable Long id) {
         userRepository.deleteById(id);
     }
