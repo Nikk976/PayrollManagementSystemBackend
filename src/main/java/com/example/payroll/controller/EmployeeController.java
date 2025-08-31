@@ -1,0 +1,29 @@
+package com.example.payroll.controller;
+
+import com.example.payroll.model.Employee;
+import com.example.payroll.service.EmployeeService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/employees")
+public class EmployeeController {
+    @Autowired private EmployeeService svc;
+
+    @GetMapping
+    public List<Employee> all() { return svc.findAll(); }
+
+    @GetMapping("/{id}")
+    public Employee get(@PathVariable Long id) { return svc.findById(id).orElseThrow(() -> new RuntimeException("Not found")); }
+
+    @PostMapping
+    public Employee create(@RequestBody Employee e) { return svc.create(e); }
+
+    @PutMapping("/{id}")
+    public Employee update(@PathVariable Long id, @RequestBody Employee e) { return svc.update(id, e); }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) { svc.delete(id); }
+}
