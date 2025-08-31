@@ -89,4 +89,9 @@ public class UserController {
         Optional<User> u = userRepository.findByUsername(principal.getName());
         return u.orElseThrow(() -> new RuntimeException("User not found"));
     }
+
+     @DeleteMapping("/{id}")
+    public void deleteUser(@PathVariable Long id) {
+        userRepository.deleteById(id);
+    }
 }
