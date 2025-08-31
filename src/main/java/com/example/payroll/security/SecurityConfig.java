@@ -35,11 +35,11 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/v1/users/create-admin").permitAll()
 
                 // Employee self-service
-                .requestMatchers("/api/v1/users/me").hasAnyRole("ADMIN","EMPLOYEE")
+                .requestMatchers("/api/v1/users/me").hasAnyRole("ADMIN", "EMPLOYEE")
                 .requestMatchers("/api/v1/payroll/my/**").hasRole("EMPLOYEE")
-                .requestMatchers("/api/v1/leaves/**").hasAnyRole("ADMIN","EMPLOYEE")
+                .requestMatchers("/api/v1/leaves/**").hasAnyRole("ADMIN", "EMPLOYEE")
 
-                // Admin domains
+                // Admin-only domains
                 .requestMatchers("/api/v1/users/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/employees/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/departments/**").hasRole("ADMIN")
@@ -48,7 +48,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/salaries/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/reports/**").hasRole("ADMIN")
 
-                // Everything else
+                // Everything else must be authenticated
                 .anyRequest().authenticated()
             )
             .addFilterBefore(new JwtFilter(jwtUtil), UsernamePasswordAuthenticationFilter.class);
@@ -58,13 +58,13 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
-        // Replace with your frontend origins
+        // Replace with your actual frontend origins
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(List.of(
             "http://localhost:3000"
         ));
-        configuration.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization","Content-Type","Accept"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
         configuration.setExposedHeaders(List.of("Authorization"));
         configuration.setAllowCredentials(true);
 

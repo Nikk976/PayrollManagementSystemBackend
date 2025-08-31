@@ -1,24 +1,31 @@
 package com.example.payroll.controller;
 
+import com.example.payroll.model.Employee;
 import com.example.payroll.model.PayrollItem;
 import com.example.payroll.model.PayrollRun;
-import com.example.payroll.model.Employee;
+import com.example.payroll.model.User;
 import com.example.payroll.repository.EmployeeRepository;
 import com.example.payroll.repository.PayrollItemRepository;
+import com.example.payroll.repository.PayrollRunRepository;
+import com.example.payroll.repository.UserRepository;
 import com.example.payroll.service.PayrollService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/v1/payroll")
 public class PayrollController {
-    @Autowired private PayrollService svc;
-    @Autowired private PayrollItemRepository itemRepo;
-    @Autowired private EmployeeRepository empRepo;
 
+    @Autowired private PayrollService svc;
+    @Autowired private PayrollRunRepository runRepo;
+    @Autowired private PayrollItemRepository itemRepo;
+    @Autowired private EmployeeRepository employeeRepository;
+    @Autowired private UserRepository userRepository;
+
+    // === ADMIN ENDPOINTS ===
     @PostMapping("/runs")
     public PayrollRun createRun(@RequestParam int year, @RequestParam int month) {
         return svc.createRun(year, month);
@@ -30,7 +37,7 @@ public class PayrollController {
     }
 
     @PostMapping("/runs/{id}/lock")
-    public PayrollRun lockRun(@PathVariable Long id) {
+    public PayrollRun lock(@PathVariable Long id) {
         return svc.lockRun(id);
     }
 
@@ -39,13 +46,29 @@ public class PayrollController {
         return svc.itemsForRun(id);
     }
 
-    // employee self-service: get payroll item for employee for year/month
+    // === EMPLOYEE SELF-SERVICE ===
     @GetMapping("/my/{year}/{month}")
-    public PayrollItem myPayroll(@RequestParam(required = false) Long empId, @PathVariable int year, @PathVariable int month) {
-        List<PayrollItem> all = itemRepo.findAll();
-        Optional<PayrollItem> found = all.stream()
-            .filter(i -> i.getPayrollRun().getYear()==year && i.getPayrollRun().getMonth()==month && (empId==null || i.getEmployee().getId().equals(empId)))
-            .findFirst();
-        return found.orElseThrow(() -> new RuntimeException("Payroll item not found"));
+    public PayrollItem myPayroll(@PathVariable int year,
+                                 @PathVariable int month,
+                                 Authentication authentication) {
+
+        // Get username from JWT
+        String username = authentication.getName();
+
+        // Find User entity
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        // Find Employee linked to the user
+        Employee employee = employeeRepository.findByUser(user)
+                .orElseThrow(() -> new RuntimeException("Employee profile not found"));
+
+        // Find PayrollItem for that employee/year/month
+        return itemRepo.findAll().stream()
+                .filter(i -> i.getPayrollRun().getYear() == year
+                          && i.getPayrollRun().getMonth() == month
+                          && i.getEmployee().getId().equals(employee.getId()))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Payroll item not found"));
     }
 }
