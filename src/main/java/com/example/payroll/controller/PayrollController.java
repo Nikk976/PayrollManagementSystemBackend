@@ -13,17 +13,23 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/payroll")
 public class PayrollController {
 
-    @Autowired private PayrollService svc;
-    @Autowired private PayrollRunRepository runRepo;
-    @Autowired private PayrollItemRepository itemRepo;
-    @Autowired private EmployeeRepository employeeRepository;
-    @Autowired private UserRepository userRepository;
+    @Autowired
+    private PayrollService svc;
+    @Autowired
+    private PayrollRunRepository runRepo;
+    @Autowired
+    private PayrollItemRepository itemRepo;
+    @Autowired
+    private EmployeeRepository employeeRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     // === ADMIN ENDPOINTS ===
     @PostMapping("/runs")
@@ -52,28 +58,31 @@ public class PayrollController {
                                  @PathVariable int month,
                                  Authentication authentication) {
 
-        // Get username from JWT
         String username = authentication.getName();
 
-        // Find User entity
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        // Find Employee linked to the user
         Employee employee = employeeRepository.findByUser(user)
                 .orElseThrow(() -> new RuntimeException("Employee profile not found"));
 
-        // Find PayrollItem for that employee/year/month
         return itemRepo.findAll().stream()
                 .filter(i -> i.getPayrollRun().getYear() == year
-                          && i.getPayrollRun().getMonth() == month
-                          && i.getEmployee().getId().equals(employee.getId()))
+                        && i.getPayrollRun().getMonth() == month
+                        && i.getEmployee().getId().equals(employee.getId()))
                 .findFirst()
                 .orElseThrow(() -> new RuntimeException("Payroll item not found"));
     }
 
     @GetMapping("/payroll-runs")
-public List<PayrollRun> getAllPayrollRuns() {
-    return runRepo.findAll();
-}
+    public List<PayrollRun> getAllPayrollRuns() {
+        return runRepo.findAll();
+    }
+
+    // === ADMIN DASHBOARD SUMMARY ===
+    @GetMapping("/payroll-runs/summary")
+    public Map<String, Object> getPayrollRunSummary() {
+        long count = runRepo.count();
+        return Map.of("totalPayrollRuns", count);
+    }
 }

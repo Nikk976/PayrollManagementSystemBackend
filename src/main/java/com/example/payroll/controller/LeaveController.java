@@ -12,16 +12,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/leaves")
 public class LeaveController {
 
-    @Autowired private LeaveService svc;
-    @Autowired private LeaveRepository leaveRepository;
-    @Autowired private EmployeeRepository employeeRepository;
-    @Autowired private UserRepository userRepository;
+    @Autowired
+    private LeaveService svc;
+    @Autowired
+    private LeaveRepository leaveRepository;
+    @Autowired
+    private EmployeeRepository employeeRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     // === Existing endpoints ===
     @PostMapping
@@ -59,5 +64,12 @@ public class LeaveController {
                 .orElseThrow(() -> new RuntimeException("Employee not found"));
 
         return leaveRepository.findByEmployee(employee);
+    }
+
+    // ✅ Admin Dashboard Summary Endpoint
+    @GetMapping("/summary")
+    public Map<String, Object> getLeaveSummary() {
+        long pendingCount = leaveRepository.countByStatus("PENDING");
+        return Map.of("pendingLeaves", pendingCount);
     }
 }
