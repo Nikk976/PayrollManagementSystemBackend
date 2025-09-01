@@ -7,15 +7,19 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "employees")
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Employee {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToOne
     @JoinColumn(name = "user_id", unique = true)
     private User user;
-    
 
     private String firstName;
     private String lastName;
@@ -24,5 +28,9 @@ public class Employee {
     private String employeeCode;
     private LocalDate dateOfJoining;
     private String jobTitle;
-    private String department;
+
+    // ✅ Changed from String to ManyToOne mapping
+    @ManyToOne
+    @JoinColumn(name = "department_id")
+    private Department department;
 }

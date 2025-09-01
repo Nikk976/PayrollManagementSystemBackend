@@ -40,7 +40,9 @@ public class ReportsController {
         Map<String, Double> byDept = new HashMap<>();
         for (PayrollItem pi : items) {
             if (pi.getPayrollRun().getYear() != year || pi.getPayrollRun().getMonth() != month) continue;
-            String dept = pi.getEmployee() != null ? pi.getEmployee().getDepartment() : "Unknown";
+            String dept = (pi.getEmployee() != null && pi.getEmployee().getDepartment() != null)
+                    ? pi.getEmployee().getDepartment().getName()
+                    : "Unknown";
             byDept.put(dept, byDept.getOrDefault(dept, 0.0) +
                     (pi.getNetSalary() == null ? 0.0 : pi.getNetSalary()));
         }
@@ -73,7 +75,6 @@ public class ReportsController {
             map.put("totalGross", runItems.stream()
                     .mapToDouble(i -> Optional.ofNullable(i.getGrossSalary()).orElse(0.0))
                     .sum());
-            // Removed getAllowances() and getDeductions() to prevent errors
             map.put("totalNet", runItems.stream()
                     .mapToDouble(i -> Optional.ofNullable(i.getNetSalary()).orElse(0.0))
                     .sum());

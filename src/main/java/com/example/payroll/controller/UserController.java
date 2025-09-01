@@ -3,8 +3,10 @@ package com.example.payroll.controller;
 import com.example.payroll.model.User;
 import com.example.payroll.model.Role;
 import com.example.payroll.model.Employee;
+import com.example.payroll.model.Department;
 import com.example.payroll.repository.UserRepository;
 import com.example.payroll.repository.EmployeeRepository;
+import com.example.payroll.repository.DepartmentRepository;
 import com.example.payroll.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,13 +25,13 @@ public class UserController {
     private UserRepository userRepository;
     @Autowired 
     private EmployeeRepository employeeRepository;
+    @Autowired
+    private DepartmentRepository departmentRepository; // ✅ Added
     @Autowired 
     private PasswordEncoder passwordEncoder;
 
     /**
      * ✅ Create Admin user
-     * - If no users exist → allow public access (SecurityConfig handles this)
-     * - Otherwise → only existing Admin can create new Admins
      */
     @PostMapping("/create-admin")
     public User createAdmin(@RequestParam String username,
@@ -45,22 +47,27 @@ public class UserController {
     }
 
     /**
-     * ✅ Create Employee user
-     * - Can only be created after an Admin exists
-     * - Prevents duplicate employee records for the same user
+     * ✅ Create Employee user with department
      */
     @PostMapping("/create-employee")
     public User createEmployee(@RequestParam String username,
                                @RequestParam String email,
-                               @RequestParam String password) {
+                               @RequestParam String password,
+                               @RequestParam String firstName,
+                               @RequestParam String lastName,
+                               @RequestParam Long departmentId) { // ✅ Added
+
         if (userRepository.existsByUsername(username)) {
             throw new RuntimeException("Username already exists");
         }
 
-        // Only allow if at least one Admin already exists
         if (userRepository.count() == 0) {
             throw new RuntimeException("No Admin found. Please create an Admin first.");
         }
+
+        // Fetch department
+        Department department = departmentRepository.findById(departmentId)
+                .orElseThrow(() -> new RuntimeException("Department not found"));
 
         // Create the user
         User u = User.builder()
@@ -71,20 +78,21 @@ public class UserController {
                 .enabled(true)
                 .build();
 
-        User saved = userRepository.save(u);
+        User savedUser = userRepository.save(u);
 
-        // ✅ Only create employee record if it doesn't already exist
-        if (!employeeRepository.existsByUser(saved)) {
+        // Create employee linked to user
+        if (!employeeRepository.existsByUser(savedUser)) {
             Employee e = Employee.builder()
-                    .user(saved)
-                    .firstName("")
-                    .lastName("")
-                    .employeeCode("EMP" + saved.getId())
+                    .user(savedUser)
+                    .firstName(firstName)
+                    .lastName(lastName)
+                    .employeeCode("EMP" + savedUser.getId())
+                    .department(department) // ✅ Assign department
                     .build();
             employeeRepository.save(e);
         }
 
-        return saved;
+        return savedUser;
     }
 
     /**

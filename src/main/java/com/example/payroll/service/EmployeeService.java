@@ -1,8 +1,11 @@
 package com.example.payroll.service;
 
+import com.example.payroll.model.Department;
 import com.example.payroll.model.Employee;
+import com.example.payroll.repository.DepartmentRepository;
 import com.example.payroll.repository.EmployeeRepository;
 import com.example.payroll.repository.UserRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -12,14 +15,22 @@ import java.util.Optional;
 @Service
 public class EmployeeService {
 
-    @Autowired 
+    @Autowired
     private EmployeeRepository repository;
 
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private DepartmentRepository departmentRepository;
+
     // Create employee
     public Employee create(Employee e) {
+        if (e.getDepartment() != null && e.getDepartment().getId() != null) {
+            Department dept = departmentRepository.findById(e.getDepartment().getId())
+                    .orElseThrow(() -> new RuntimeException("Department not found"));
+            e.setDepartment(dept);
+        }
         return repository.save(e);
     }
 
@@ -28,7 +39,7 @@ public class EmployeeService {
         Employee existing = repository.findById(id)
             .orElseThrow(() -> new RuntimeException("Employee not found"));
 
-        // Update employee fields
+        // Update basic details
         existing.setFirstName(updated.getFirstName());
         existing.setLastName(updated.getLastName());
         existing.setPhone(updated.getPhone());
@@ -36,7 +47,13 @@ public class EmployeeService {
         existing.setEmployeeCode(updated.getEmployeeCode());
         existing.setDateOfJoining(updated.getDateOfJoining());
         existing.setJobTitle(updated.getJobTitle());
-        existing.setDepartment(updated.getDepartment());
+
+        // Update department if provided
+        if (updated.getDepartment() != null && updated.getDepartment().getId() != null) {
+            Department dept = departmentRepository.findById(updated.getDepartment().getId())
+                    .orElseThrow(() -> new RuntimeException("Department not found"));
+            existing.setDepartment(dept);
+        }
 
         // Update linked user details if provided
         if (existing.getUser() != null && updated.getUser() != null) {
@@ -48,7 +65,7 @@ public class EmployeeService {
             }
             if (updated.getUser().getPassword() != null && !updated.getUser().getPassword().isEmpty()) {
                 existing.getUser().setPassword(updated.getUser().getPassword());
-                // ⚠ Hash password here if your app uses password encoding
+                // ⚠ Make sure to hash the password if needed
             }
             userRepository.save(existing.getUser());
         }
