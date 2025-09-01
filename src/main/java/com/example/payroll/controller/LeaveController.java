@@ -19,18 +19,32 @@ import java.util.List;
 @RequestMapping("/api/v1/leaves")
 public class LeaveController {
 
-    @Autowired
-    private LeaveService svc;
-    @Autowired
-    private LeaveRepository leaveRepository;
-    @Autowired
-    private EmployeeRepository employeeRepository;
-    @Autowired
-    private UserRepository userRepository;
+    @Autowired private LeaveService svc;
+    @Autowired private LeaveRepository leaveRepository;
+    @Autowired private EmployeeRepository employeeRepository;
+    @Autowired private UserRepository userRepository;
 
-    // === Existing endpoints ===
+    // === Create leave (employee's own) ===
+    // Attach the logged-in employee to the request so employee_id is never null
     @PostMapping
-    public LeaveRequest request(@RequestBody LeaveRequest req) {
+    public LeaveRequest request(@RequestBody LeaveRequest req, Authentication auth) {
+        // Resolve logged-in user -> employee
+        String username = auth.getName();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Employee employee = employeeRepository.findByUser(user)
+                .orElseThrow(() -> new RuntimeException("Employee not found"));
+
+        // Ensure the leave is linked to this employee
+        req.setEmployee(employee);
+
+        // Default status if not provided
+        if (req.getStatus() == null) {
+            req.setStatus(LeaveStatus.PENDING);
+        }
+
+        // Delegate to your existing service (unchanged contract)
         return svc.requestLeave(req);
     }
 
