@@ -16,7 +16,9 @@ com\example\payroll\model\LeaveRequest.class
 com\example\payroll\model\PayrollRun$PayrollRunBuilder.class
 com\example\payroll\controller\UserController.class
 com\example\payroll\model\Job.class
+com\example\payroll\config\SwaggerConfig.class
 com\example\payroll\controller\ReportsController.class
+com\example\payroll\security\SwaggerSecurityConfig.class
 com\example\payroll\controller\EmployeeController.class
 com\example\payroll\controller\DepartmentController.class
 com\example\payroll\repository\UserRepository.class

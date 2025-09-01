@@ -18,7 +18,9 @@ C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payrol
 C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\repository\LeaveRepository.java
 C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\repository\PayrollRunRepository.java
 C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\security\JwtUtil.java
+C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\config\SwaggerConfig.java
 C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\repository\EmployeeRepository.java
+C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\security\SwaggerSecurityConfig.java
 C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\model\Employee.java
 C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\service\JobService.java
 C:\Users\Nikhil\Downloads\payroll-backend-final\src\main\java\com\example\payroll\service\UserService.java
